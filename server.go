@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -41,7 +42,32 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cache-Control", "no-store")
+	if err := sameOrigin(r); err != nil {
+		writeError(w, http.StatusForbidden, err)
+		return
+	}
 	s.mux.ServeHTTP(w, r)
+}
+
+// sameOrigin keeps other websites out. Any page open in the same browser can
+// send requests to a loopback port, and one that registered a forger's key card
+// would make forged prescriptions read as verified. A Host that is a name other
+// than localhost is DNS rebinding (a website's name pointed at this machine); a
+// write whose Origin is not this address was sent by another page.
+func sameOrigin(r *http.Request) error {
+	host := r.Host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	if host != "localhost" && net.ParseIP(strings.Trim(host, "[]")) == nil {
+		return fmt.Errorf("this tool answers only at its own address (127.0.0.1 or localhost), not at %q", r.Host)
+	}
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		if o := r.Header.Get("Origin"); o != "" && o != "http://"+r.Host {
+			return fmt.Errorf("refused: this request was sent by another website (%s), not by this tool's own page", o)
+		}
+	}
+	return nil
 }
 
 func (s *Server) routes() {

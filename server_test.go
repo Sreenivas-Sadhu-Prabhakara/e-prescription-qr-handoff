@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/ed25519"
 	"encoding/json"
 	"io/fs"
 	"net/http"
@@ -42,6 +43,7 @@ func (in *install) call(method, path string, body any) (int, map[string]any, []b
 		_ = json.NewEncoder(&buf).Encode(body)
 	}
 	req := httptest.NewRequest(method, path, &buf)
+	req.Host = "127.0.0.1:20254" // the address the tool is opened at
 	rec := httptest.NewRecorder()
 	in.srv.ServeHTTP(rec, req)
 	var out map[string]any
@@ -162,6 +164,7 @@ func TestClinicToPharmacyHandoff(t *testing.T) {
 		t.Fatal("no QR")
 	}
 	req := httptest.NewRequest("GET", "/api/rx/"+antiID+"/pdf", nil)
+	req.Host = "127.0.0.1:20254"
 	rec := httptest.NewRecorder()
 	clinic.srv.ServeHTTP(rec, req)
 	if rec.Code != 200 || !bytes.HasPrefix(rec.Body.Bytes(), []byte("%PDF")) || strings.Contains(rec.Header().Get("Content-Disposition"), "Patient") {
@@ -315,7 +318,8 @@ func TestUnreadableScanIsLoud(t *testing.T) {
 func TestDamagedFilesAreRefused(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "data.json")
-	for _, content := range []string{"", "{\"issued\": [", "not json"} {
+	// "null" decodes without error into nothing: it must not open as an empty register
+	for _, content := range []string{"", "{\"issued\": [", "not json", "null", " null\n"} {
 		_ = os.WriteFile(path, []byte(content), 0o600)
 		if _, err := OpenStore(path); err == nil {
 			t.Fatalf("opened %q", content)
@@ -376,5 +380,53 @@ func TestAnOrderTooLargeForOneQRIsRefused(t *testing.T) {
 	}
 	if st := in.must("GET", "/api/state", nil); len(st["issued"].([]any)) != 0 {
 		t.Fatal("part of a refused order was kept")
+	}
+}
+
+// Any page open in the pharmacist's browser can send requests to a loopback
+// port. One that registered a forger's key card would make the forger's
+// prescriptions read as "Signature verified".
+func TestAnotherWebsiteCannotDriveTheAPI(t *testing.T) {
+	in := newInstall(t, t.TempDir())
+	pub, _, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := `{"label":"Dr Real Doctor","card":"` + rx.KeyCard(pub) + `","howChecked":"in person","compared":true}`
+	send := func(method, path, host, origin, body string) int {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Host = host
+		if origin != "" {
+			req.Header.Set("Origin", origin)
+		}
+		rec := httptest.NewRecorder()
+		in.srv.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	// a blind cross-origin POST, as fetch(..., {mode: "no-cors"}) from another site sends it
+	if code := send("POST", "/api/trusted", "127.0.0.1:20254", "http://127.0.0.1:25254", body); code != http.StatusForbidden {
+		t.Fatalf("a key card posted by another website: %d, want 403", code)
+	}
+	if code := send("POST", "/api/trusted", "127.0.0.1:20254", "null", body); code != http.StatusForbidden {
+		t.Fatalf("a key card posted from a sandboxed page: %d, want 403", code)
+	}
+	// DNS rebinding: a website's own name pointed at 127.0.0.1, so the browser treats it as same-origin
+	if code := send("GET", "/api/state", "attacker.example:20254", "", ""); code != http.StatusForbidden {
+		t.Fatalf("a request addressed to another site's name: %d, want 403", code)
+	}
+	if code := send("POST", "/api/trusted", "attacker.example:20254", "http://attacker.example:20254", body); code != http.StatusForbidden {
+		t.Fatalf("a rebinding write: %d, want 403", code)
+	}
+	var trusted int
+	in.store.Read(func(d *Data) { trusted = len(d.Trusted) })
+	if trusted != 0 {
+		t.Fatalf("%d key(s) registered by another website", trusted)
+	}
+	// the tool's own page, at either loopback name, still works
+	if code := send("POST", "/api/trusted", "localhost:20254", "http://localhost:20254", body); code != http.StatusOK {
+		t.Fatalf("the tool's own page: %d, want 200", code)
+	}
+	if code := send("GET", "/api/state", "[::1]:20254", "", ""); code != http.StatusOK {
+		t.Fatalf("IPv6 loopback: %d, want 200", code)
 	}
 }

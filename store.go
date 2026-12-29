@@ -95,6 +95,8 @@ func OpenStore(path string) (*Store, error) {
 		return nil, fmt.Errorf("could not read the data file %s: %w", absolute, err)
 	case len(raw) == 0:
 		return nil, fmt.Errorf("the data file %s is empty: put your backup copy in its place, or delete the file to start a new register", absolute)
+	case strings.TrimSpace(string(raw)) == "null": // decodes without error into nothing
+		return nil, fmt.Errorf("the data file %s holds no register (it reads \"null\"): put your backup copy in its place, or delete the file to start a new register", absolute)
 	default:
 		loaded := newData()
 		if err := json.Unmarshal(raw, loaded); err != nil {
