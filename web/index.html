@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>e-Prescription QR Handoff · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> e-Rx QR Handoff <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where this install keeps its data"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero compact">
+    <p class="eyebrow">Clinics &amp; pharmacies · India and the Philippines</p>
+    <h1>A prescription the pharmacy cannot misread</h1>
+    <p class="lede">The doctor fills a structured prescription and hands the patient a signed QR code and a printed copy. The pharmacy scans the code, sees the exact medicine, dose and quantity, checks the doctor's signature against a key it registered, and records what it dispensed.</p>
+    <div class="who">
+      <span class="pill">Single-doctor clinics and the pharmacies their patients use</span>
+      <span class="pill reg">PH JAO 2021-0001 · IN Telemedicine Practice Guidelines 2020</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="write" aria-pressed="true">Write a prescription</button>
+    <button type="button" data-tab="issued" aria-pressed="false">Issued</button>
+    <button type="button" data-tab="scan" aria-pressed="false">Pharmacy: scan</button>
+    <button type="button" data-tab="register" aria-pressed="false">Dispensing register</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings &amp; keys</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── write ───────── -->
+  <section class="card panel" id="panel-write">
+    <h2>Write a prescription <span class="hint" id="write-market"></span></h2>
+    <div class="blockers" id="write-blockers" hidden></div>
+    <p class="banner-warn" id="supersede-banner" hidden></p>
+    <form id="rx-form" autocomplete="off" novalidate>
+      <div class="row3">
+        <div class="field">
+          <label for="pt-name">Patient's name</label>
+          <input type="text" id="pt-name" maxlength="80" placeholder="as on the patient's ID">
+        </div>
+        <div class="field">
+          <label for="pt-age">Age <span class="hint">optional</span></label>
+          <input type="text" id="pt-age" maxlength="20" placeholder="e.g. 34 y, 8 mo">
+        </div>
+        <div class="field">
+          <label for="pt-sex">Sex <span class="hint">optional</span></label>
+          <select id="pt-sex">
+            <option value="">Not stated</option>
+            <option value="F">F</option>
+            <option value="M">M</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <h3 class="sub">Medicines</h3>
+      <p class="hint">Write the generic name. Mark every antibiotic, anti-infective and antiviral as one: the tool cannot tell from the name, and it puts them on their own short-validity prescription. Dangerous drugs, narcotics, psychotropics and Schedule X medicines are refused: use the paper prescription your regulator requires.</p>
+      <div id="lines"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="add-line">Add a medicine</button>
+        <button class="btn primary" type="button" id="preview">Check before issuing</button>
+        <button class="btn ghost" type="button" id="clear-form">Clear the form</button>
+      </div>
+    </form>
+    <div id="preview-out"></div>
+  </section>
+
+  <!-- ───────── issued ───────── -->
+  <section class="card panel" id="panel-issued" hidden>
+    <h2>Prescriptions issued from this install</h2>
+    <p class="hint">Nothing here can be edited or deleted. To fix a mistake, use Correct: it issues a new prescription that names the old one. A pharmacy that has scanned the correction refuses the old code; a pharmacy that never sees the correction cannot know, so tell the patient to bring only the new one.</p>
+    <p class="banner-warn" id="old-key-warning" hidden></p>
+    <div id="issued-list"></div>
+    <p class="empty" id="issued-empty">Nothing issued yet.</p>
+  </section>
+
+  <!-- ───────── scan ───────── -->
+  <section class="card panel" id="panel-scan" hidden>
+    <h2>Scan a prescription</h2>
+    <p class="hint">A handheld scanner types the code into the box below and presses Enter. Set it to the US keyboard layout. You can also paste the text a phone's scanner shows, or use this computer's camera where the browser supports it.</p>
+    <form id="scan-form" autocomplete="off">
+      <div class="field">
+        <label for="scan-text">Scanned code</label>
+        <input type="text" id="scan-text" spellcheck="false" placeholder="OMRX1. …">
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Check this code</button>
+        <button class="btn ghost" type="button" id="camera-btn">Use the camera</button>
+        <label class="btn ghost filebtn" for="photo-input">Read a photo of the code</label>
+        <input type="file" id="photo-input" accept="image/*" class="visually-hidden">
+      </div>
+      <p class="hint" id="camera-note"></p>
+      <video id="camera" class="camera" playsinline muted hidden></video>
+    </form>
+    <div id="scan-out" aria-live="polite"></div>
+  </section>
+
+  <!-- ───────── dispensing register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Dispensing register</h2>
+    <p class="hint">Every dispensing at this pharmacy, oldest first. Entries are never edited or deleted: a wrong entry is voided by a new entry that names it and gives the reason, and what is left on a prescription is worked out again from all the entries. This register knows only this pharmacy.</p>
+    <div class="btnrow"><a class="btn ghost" href="api/dispensing.csv" download>Download as CSV</a></div>
+    <div id="register-list"></div>
+    <p class="empty" id="register-empty">Nothing dispensed yet.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Clinic and doctor</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="market">Country the clinic issues under</label>
+          <select id="market">
+            <option value="PH">Philippines</option>
+            <option value="IN">India</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="d-name">Doctor's name <span class="hint">required</span></label>
+          <input type="text" id="d-name" maxlength="120">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="d-reg">Registration / licence number <span class="hint">required: PRC licence, or medical council registration</span></label>
+          <input type="text" id="d-reg" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="d-council">Issued by <span class="hint">e.g. PRC, or the state medical council</span></label>
+          <input type="text" id="d-council" maxlength="120">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="d-qual">Qualification <span class="hint">optional</span></label>
+          <input type="text" id="d-qual" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="d-ptr">Professional tax receipt (PTR) no. <span class="hint">Philippines, if applicable</span></label>
+          <input type="text" id="d-ptr" maxlength="120">
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="d-clinic">Clinic name</label>
+          <input type="text" id="d-clinic" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="d-address">Address</label>
+          <input type="text" id="d-address" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="d-phone">Phone</label>
+          <input type="text" id="d-phone" maxlength="120">
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save clinic and doctor</button></div>
+    </form>
+
+    <h3 class="sub">How long a prescription stays valid</h3>
+    <div id="validity-status"></div>
+    <form id="validity-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="v-anti">Antibiotics, anti-infectives, antivirals <span class="hint">days, the day of issue counts as day 1</span></label>
+          <input type="text" id="v-anti" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="v-other">Other medicines <span class="hint">days, the day of issue counts as day 1</span></label>
+          <input type="text" id="v-other" inputmode="numeric">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="submit">Save these figures</button>
+        <button class="btn primary" type="button" id="confirm-validity">I have checked these figures</button>
+      </div>
+    </form>
+
+    <h3 class="sub">This clinic's signing key</h3>
+    <div id="mykey"></div>
+
+    <h2 class="sep">Pharmacy: doctors whose prescriptions you accept</h2>
+    <p class="hint">A prescription verifies only against a key you registered here. Get the doctor's key card from the doctor, then compare the fingerprint below with the one the doctor reads to you or shows you in person. A key card that came with the prescription itself proves nothing.</p>
+    <div id="trusted-list"></div>
+    <form id="trust-form" autocomplete="off">
+      <div class="field">
+        <label for="t-card">Doctor's key card <span class="hint">scan or paste it: it starts OMRXKEY1.</span></label>
+        <input type="text" id="t-card" spellcheck="false">
+      </div>
+      <p class="fp" id="t-fp" hidden></p>
+      <div class="row2">
+        <div class="field">
+          <label for="t-label">Doctor's name and licence no.</label>
+          <input type="text" id="t-label" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="t-how">How you confirmed the key is theirs</label>
+          <input type="text" id="t-how" maxlength="120" placeholder="e.g. card handed over in person at the clinic">
+        </div>
+      </div>
+      <div class="check"><input type="checkbox" id="t-compared"><label for="t-compared">I compared this fingerprint with the doctor's own copy and they match</label></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="t-inspect">Show the fingerprint</button>
+        <button class="btn primary" type="submit">Register this doctor</button>
+      </div>
+    </form>
+    <p class="note">Data file: <span id="data-path"></span>. Signing key: <span id="key-path"></span>. Both stay on this computer and are readable only by the account that runs the tool. Back up both. If the signing key is lost, a new one is made and every pharmacy must register the new key card. Anyone who can sign in to this computer account can read every prescription in the data file and use the signing key.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence. Nothing leaves this computer.</span>
+    <span>The signature here is not a certified digital signature. This tool does not make any prescription lawful; the doctor and the pharmacist remain responsible.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

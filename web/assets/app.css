@@ -1,0 +1,99 @@
+/* e-Prescription QR Handoff — components the shared kit does not carry. Built
+   from the kit's tokens so light and dark both work. No inline styles anywhere:
+   the page's policy blocks them. */
+
+.hero.compact { padding: 30px 0 20px; }
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 24px 0 6px; font-size: .98rem; }
+.panel h2.sep { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); }
+.panel p.hint, .hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; }
+.panel > p.hint { margin: 0 0 12px; }
+
+.flash { font-size: .9rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.flash[data-level="bad"] { border-left: 4px solid var(--bad); }
+.flash[data-level="ok"] { border-left: 4px solid var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.strong { font-weight: 700; }
+.mono { font-family: var(--mono); font-size: .85rem; }
+
+input[type=text], input[type=file], select { min-width: 0; }
+input[aria-invalid=true], select[aria-invalid=true] { border-color: var(--bad); outline: 1px solid var(--bad); }
+.field .err { display: block; font-size: .8rem; color: var(--bad); margin-top: 3px; }
+.field .err:empty { display: none; }
+
+.row3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .row2, .row3 { grid-template-columns: 1fr; gap: 0; } }
+
+fieldset.rxline { border: 1px solid var(--line-2); border-radius: var(--radius); padding: 14px 14px 10px; margin: 0 0 14px; min-width: 0; }
+fieldset.rxline legend { font-weight: 700; padding: 0 6px; }
+.linegrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 12px; }
+.linegrid .f-generic, .linegrid .f-class, .linegrid .f-note { grid-column: span 2; }
+@media (max-width: 760px) { .linegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .linegrid { grid-template-columns: minmax(0, 1fr); } .linegrid .f-generic, .linegrid .f-class, .linegrid .f-note { grid-column: auto; } }
+
+.btn.small { font-size: .8rem; padding: 6px 11px; display: inline-block; }
+.btn:disabled, .btn.disabled { opacity: .5; cursor: not-allowed; filter: none; }
+a.btn { text-decoration: none; }
+.filebtn { display: inline-block; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.blockers, .verdict { border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.blockers { border-left: 4px solid var(--bad); }
+.blockers ul, .verdict ul { margin: 6px 0 0; padding-left: 20px; }
+.verdict.bad { border-left: 6px solid var(--bad); }
+.verdict.ok { border-left: 6px solid var(--ok); }
+.verdict.warn { border-left: 6px solid var(--warn); }
+.verdict .big { font-size: 1.12rem; font-weight: 800; margin: 0 0 4px; }
+.verdict p { margin: 6px 0; }
+.banner-warn { border-left: 4px solid var(--warn); background: var(--surface-2); padding: 10px 14px; border-radius: 8px; color: var(--ink); }
+
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+.check input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.check label { font-size: .9rem; color: var(--ink); }
+
+.item { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 12px; background: var(--surface); }
+.item.voided { opacity: .75; }
+.itemhead { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; font-weight: 600; }
+.kv { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 10px; padding: 3px 0; font-size: .9rem; }
+.kv .k { color: var(--ink-3); }
+.kv .v { color: var(--ink); overflow-wrap: anywhere; }
+.kv.bad .v { color: var(--bad); font-weight: 700; }
+.kv.qty .v { font-size: 1.2rem; font-weight: 800; }
+.kv.muted .v { color: var(--ink-3); }
+@media (max-width: 560px) { .kv { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 5px 0; } }
+
+.medline { border-left: 4px solid var(--tool); }
+.medname { font-size: 1.2rem; font-weight: 800; margin: 0 0 4px; overflow-wrap: anywhere; }
+.chipline { font-size: .85rem; color: var(--ink-2); margin: 0 0 6px; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: .74rem; padding: 3px 8px; border-radius: 6px;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); font-weight: 500; }
+.chip.red { color: var(--bad); border-color: var(--bad); }
+.chip.amber { color: var(--warn); border-color: var(--warn); }
+.chip.green { color: var(--ok); border-color: var(--ok); }
+
+.basis { display: inline-block; font-family: var(--mono); font-size: .74rem; padding: 2px 7px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface); }
+.basis.statute { color: var(--tool-text); }
+.basis.convention { color: var(--warn); border-color: var(--warn); }
+.basisline { font-size: .88rem; color: var(--ink-2); }
+.okline { font-size: .88rem; color: var(--ok); font-weight: 600; }
+.badline { font-size: .88rem; color: var(--bad); font-weight: 600; }
+
+.fp { font-family: var(--mono); font-size: 1rem; font-weight: 700; letter-spacing: .04em; color: var(--ink); }
+img.qr { display: block; width: min(320px, 100%); height: auto; background: #fff; border-radius: 6px; margin: 10px 0; }
+img.qr.small { width: min(200px, 100%); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.camera { width: min(420px, 100%); border-radius: 8px; margin-top: 10px; background: #000; }
+
+form.dispense { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0 12px; align-items: end; margin-top: 10px;
+  padding-top: 10px; border-top: 1px dashed var(--line-2); }
+form.dispense .btn { margin-bottom: 14px; }
+@media (max-width: 640px) { form.dispense { grid-template-columns: minmax(0, 1fr); } }
+.voidbox summary { cursor: pointer; font-size: .85rem; color: var(--ink-2); margin-top: 6px; }
+.voidbox form { margin-top: 8px; }
+
+.foot .wrap > span { max-width: 60ch; }
+.foot a { text-decoration: underline; text-underline-offset: 3px; }

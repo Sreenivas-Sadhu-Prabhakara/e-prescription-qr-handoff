@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>e-Prescription QR Handoff · Open MSME</title>
+<meta name="description" content="A free, offline tool for single-doctor clinics in India and the Philippines: issue a structured prescription as a signed QR code and a printed page, and let the pharmacy scan it, verify the doctor's signature and record what it dispensed.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> e-Rx QR Handoff <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Clinics &amp; pharmacies · India and the Philippines</p>
+    <h1>e-Prescription QR Handoff: a prescription the pharmacy cannot misread</h1>
+    <p class="lede">Handwritten prescriptions get misread at the counter, and patients lose the paper slip. This tool lets the doctor write a structured prescription and hand the patient a signed QR code and a printed copy. The pharmacy scans the code and sees the exact medicine, dose and quantity, checks the doctor's signature, and records what it dispensed.</p>
+    <div class="who">
+      <span class="pill">Single-doctor clinics and the pharmacies their patients use</span>
+      <span class="pill reg">PH JAO 2021-0001 · IN Telemedicine Practice Guidelines 2020</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>At the clinic.</strong> The doctor enters each medicine as fields, not as handwriting: generic name, strength and unit from a fixed list, form, dose, times a day, days, and quantity. The tool then checks the order.</p>
+    <ul>
+      <li>Numbers are read strictly. <code>.5</code> is printed back as <code>0.5</code> and <code>5.0</code> as <code>5</code>. A comma is accepted only as a thousands separator, so <code>1,5</code> is refused with a message, not read as 15.</li>
+      <li>When the dose is counted in the unit the medicine is dispensed in, the quantity must equal dose × times a day × days. A typed 150 against a computed 15 has to be confirmed before it can be issued.</li>
+      <li>The doctor marks every line as an antimicrobial or not. There is no default, because the tool holds no drug data and cannot tell from the name. Antibiotics, anti-infectives and antivirals are split onto their own prescription with their own, shorter validity.</li>
+      <li>Dangerous drugs, narcotics, psychotropics and Schedule X medicines are refused outright.</li>
+    </ul>
+    <p>Each prescription is signed with an Ed25519 key kept on the clinic's computer. It comes out as a QR code and as a printable page or an A4 PDF, which carries the quantity in words as well as figures.</p>
+    <p><strong>At the pharmacy.</strong> The pharmacy runs its own copy of the tool. It registers each doctor's key card once, after comparing the key's fingerprint with the doctor's own copy. It then scans the patient's code with a handheld scanner, a phone, or the computer's camera where the browser supports it. The tool shows the result:</p>
+    <ul>
+      <li>whether the signature matches a key the pharmacy registered, or comes from an unknown key, an altered code or a damaged scan;</li>
+      <li>the last day the prescription can be dispensed, judged on the day it is dispensed;</li>
+      <li>each medicine, with how much this pharmacy has already dispensed and how much is left.</li>
+    </ul>
+    <p>Dispensing goes into an append-only register. A wrong entry is voided by a new entry, never edited, and what is left is always worked out from the whole register.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name and number here is invented. A Philippine clinic issues, on 29 December 2026:</p>
+    <ul>
+      <li>Amoxicillin 500 mg capsule, 1 capsule 3 times a day for 7 days. 1 × 3 × 7 = <strong>21 capsules</strong>; it is an antibiotic.</li>
+      <li>Paracetamol 500 mg tablet, 1 tablet 3 times a day for 5 days. The doctor typed 150, the tool computed 1 × 3 × 5 = 15 and asked; the doctor corrected it to <strong>15 tablets</strong>.</li>
+    </ul>
+    <p>The tool issues two prescriptions. The amoxicillin one is valid for 7 days counting the day of issue as day 1, so the last day to dispense is <strong>Mon 4 Jan 2027</strong>. The paracetamol one is valid for 60 days: 3 days to 31 December, 31 in January, 26 in February, so the last day is <strong>Fri 26 Feb 2027</strong>. At the pharmacy the amoxicillin code verifies and 14 capsules are dispensed. The tool then shows 7 left and refuses a request for 8. On 5 January 2027 it refuses to dispense the rest, because the prescription has expired.</p>
+
+    <h2>The rules it uses</h2>
+    <p><strong>Philippines: DOH-DILG-PhilHealth Joint Administrative Order 2021-0001</strong>, written for telemedicine consultations. Antibiotics, anti-infectives and antivirals need their own electronic prescription, valid for one week; other medicines are valid for 60 days. A pharmacy must treat a valid electronic prescription as equal to a written one. The prescription must carry the doctor's name, signature, licence number and, if applicable, professional tax receipt (PTR) number. The 7 and 60 days are preset from the order and still need the doctor's confirmation before anything is issued.</p>
+    <p><strong>India: Telemedicine Practice Guidelines 2020</strong> (Board of Governors in supersession of the Medical Council of India; FAQ of April 2020). The e-prescription must carry the doctor's digital signature and registration number. The patient may have it dispensed at any pharmacy of their choice. Schedule X, narcotic and psychotropic medicines are on the prohibited list. No validity period was found for India, so the tool starts with none: the clinic must type its own figures and confirm them before it can issue. Whether the 2020 guidelines are still in force today was not confirmed.</p>
+    <p><strong>Blocking controlled medicines</strong> is a safety choice of this tool in both countries.</p>
+
+    <h2>What the signature is, and is not</h2>
+    <p>It proves that the code came from whoever holds the key the pharmacy registered, and that not one character has changed since. It does not prove that the holder is a licensed doctor; that rests on how the pharmacy got the key card. It is <strong>not</strong> a certifying-authority digital signature of the kind India's IT Act 2000 or the Philippines' E-Commerce Act (RA 8792) may require, and it hides nothing: anyone who scans the code can read the patient's name and medicines. The printed page has a line for a handwritten signature.</p>
+
+    <h2>Install &amp; run</h2>
+    <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/e-prescription-qr-handoff
+cd e-prescription-qr-handoff
+go build
+./e-prescription-qr-handoff -addr 127.0.0.1:8080 -data ./e-prescription-qr-handoff-data.json</code></pre>
+    <p>Then open <code>http://127.0.0.1:8080</code>. Go 1.25 or later is needed, and nothing outside its standard library. The data file and the signing key file (<code>…-data.json.signing-key</code>) stay on this computer, readable only by the account that runs the tool. Back up both.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li><strong>No sync between pharmacies.</strong> There is no server, so a pharmacy cannot know whether another pharmacy has already dispensed the same code. Mark the patient's printed copy when you dispense.</li>
+      <li><strong>No cancellation notice.</strong> A correction names the prescription it replaces. A pharmacy that has scanned the correction refuses the old code; one that never sees the correction cannot know.</li>
+      <li><strong>No drug data.</strong> No interaction checks, doses or classifications. The doctor classifies each line, and the pharmacist sees that choice.</li>
+      <li><strong>No sending.</strong> It sends nothing to anyone: no SMS, no e-mail, no portal.</li>
+      <li>It does not make any prescription lawful or any clinic compliant. The doctor and the pharmacist remain responsible.</li>
+    </ul>
+
+    <h2>Related Open MSME tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/schedule-h1-sale-register/">Schedule H1 Sale Register</a>: India's register for H1 sales, which this tool does not keep.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/narcotics-dangerous-drugs-register/">Narcotics &amp; Dangerous Drugs Register</a>: for the medicines this tool refuses.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/chronic-refill-reminder/">Chronic Refill Reminder</a> and <a href="https://sreenivas-sadhu-prabhakara.github.io/abha-linked-solo-clinic-emr/">ABHA-Linked Solo Clinic EMR</a>.</li>
+    </ul>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
